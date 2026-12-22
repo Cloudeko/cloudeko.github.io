@@ -1,0 +1,22 @@
+{
+  "name": "cloudeko.github.io",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "dev": "astro dev --force",
+    "build": "astro build --force",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/mona-sans": "5.3.1",
+    "astro": "7.5.3",
+    "sharp": "0.35.6"
+  }
+}

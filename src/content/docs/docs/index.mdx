@@ -1,0 +1,29 @@
+---
+title: Documentation
+description: The documentation of each Cloudeko service and library.
+tableOfContents: false
+editUrl: https://github.com/Cloudeko/cloudeko.github.io/edit/main/src/content/docs/docs/index.mdx
+---
+
+import ProjectList from '../../../components/ProjectList.astro';
+
+Each project has its own documentation, for its latest release. You can use a project without the others.
+
+## Services
+
+A service is one native binary. You give it a data folder and the path of a Unix domain socket, and your program calls
+it over gRPC. State and Pub/Sub also serve HTTP and JSON.
+
+<ProjectList group="Services" />
+
+## Libraries
+
+A library is a Java module for Java 25 or later. The libraries that need an event loop run on Vert.x 5.
+
+<ProjectList group="Libraries" />
+
+## Command line
+
+The `cloudeko` command uses the services to run a whole application. It is in development and has no release.
+
+<ProjectList group="Command line" />

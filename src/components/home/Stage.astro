@@ -1,0 +1,978 @@
+---
+import Icon from '../Icon.astro';
+
+const tabs = [
+  { slug: 'supervisor', name: 'Supervisor', title: 'Kill a process. It comes back.', text: 'The supervisor starts your services in order, keeps every line they write, and starts each one again when it exits. The wait doubles each time, from 1 s up to 1 min.' },
+  { slug: 'pubsub', name: 'Pub/Sub', title: 'Publish once. Every subscription gets it.', text: 'Turn a subscription off and its events wait. Turn it on again and they arrive. Each event is delivered at least once, and is sent again until your program acknowledges it.' },
+  { slug: 'state', name: 'State', title: 'JSON by key, on any backend.', text: 'The calls stay the same in memory, in Redis, and in a SQL database. Conditions stop two programs from overwriting each other, and a prefix lists everything under it.' },
+  { slug: 'kms', name: 'KMS', title: 'The service never sees your data.', text: 'Your program encrypts its data with a data key and sends only that key to be encrypted. Type a secret: this page really encrypts it with AES-256-GCM, in your browser.' },
+  { slug: 'artifacts', name: 'Artifacts', title: 'A mirror drops. The download goes on.', text: 'The next mirror continues from the bytes you have. The file is checked, unpacked, and stored under its digest, so every program that needs it shares one copy.' },
+];
+---
+
+<service-stage class="stage">
+  <div class="tabs" role="tablist" aria-label="Services">
+    {
+      tabs.map(({ slug, name }, index) => (
+        <button role="tab" id={`tab-${slug}`} aria-controls={`scene-${slug}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>
+          <Icon name={slug} />
+          <span>{name}</span>
+        </button>
+      ))
+    }
+  </div>
+  {
+    tabs.map(({ slug, name, title, text }, index) => (
+      <div class="scene" role="tabpanel" id={`scene-${slug}`} data-scene={slug} aria-labelledby={`tab-${slug}`} hidden={index !== 0}>
+        <div class="words">
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <a href={`/docs/${slug}/`}>{name} docs <Icon name="arrow" size={18} /></a>
+        </div>
+        <div class="floor">
+          {slug === 'supervisor' && (
+            <div class="stack">
+              <div class="sheet">
+                <div class="row head"><span>Service</span><span>State</span><span class="extra">PID</span><span>Restarts</span><span /></div>
+                {['database', 'web', 'worker'].map((service) => (
+                  <div class="row" data-service={service} data-state="exited">
+                    <b>{service}</b>
+                    <span class="state"><i /><span data-field="state">Starting</span></span>
+                    <span class="extra" data-field="pid" />
+                    <span data-field="restarts">0</span>
+                    <button class="press danger" aria-label={`Kill ${service}`} disabled>Kill</button>
+                  </div>
+                ))}
+              </div>
+              <div class="sheet dark journal" role="log" aria-label="Journal" />
+            </div>
+          )}
+          {slug === 'pubsub' && (
+            <div class="flow">
+              <svg class="wires" aria-hidden="true" />
+              <div class="sheet publisher">
+                <b>Your program</b>
+                <button class="press primary publish">Publish an event</button>
+              </div>
+              <div class="topic"><Icon name="pubsub" size={24} /><b>orders</b></div>
+              <div class="subscriptions">
+                {['billing', 'shipping', 'email'].map((subscription) => (
+                  <div class="sheet subscription">
+                    <label><b>{subscription}</b><input type="checkbox" role="switch" checked aria-label={`${subscription} receives events`} /></label>
+                    <p><span class="delivered">0</span> delivered <em><span class="waiting">0</span> waiting</em></p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {slug === 'state' && (
+            <div class="stack">
+              <form class="sheet write">
+                <label>Key<input name="key" value="anne/9" autocomplete="off" spellcheck="false" /></label>
+                <label>Value<input name="value" value={'{"cart": [1, 2]}'} autocomplete="off" spellcheck="false" /></label>
+                <button class="press primary">Set</button>
+                <label class="check"><input type="checkbox" name="absent" /> Only when the key has no entry</label>
+                <p class="answer" role="status" />
+              </form>
+              <div class="sheet">
+                <fieldset>
+                  <legend class="sr-only">Prefix</legend>
+                  {[['', 'All'], ['anne/', 'anne/'], ['ben/', 'ben/']].map(([value, label]) => (
+                    <label><input type="radio" name="prefix" value={value} checked={value === ''} />{label}</label>
+                  ))}
+                </fieldset>
+                <ul class="entries" role="list" />
+              </div>
+            </div>
+          )}
+          {slug === 'kms' && (
+            <div class="vault">
+              <div class="sheet">
+                <h4>Your program</h4>
+                <label>Data<input value="Meet at the fish market" autocomplete="off" maxlength="60" /></label>
+                <dl>
+                  <dt>Data key <small>32 bytes</small></dt><dd data-field="key" />
+                  <dt>Encrypted data</dt><dd class="good" data-field="data" />
+                </dl>
+                <button class="press">Make a new data key</button>
+              </div>
+              <div class="links" aria-hidden="true"><span class="link">data key</span><span class="link back">encrypted</span></div>
+              <div class="sheet dark service">
+                <div class="lock"><Icon name="kms" size={34} /></div>
+                <h4>Cloudeko KMS</h4>
+                <dl>
+                  <dt>Encrypted data key <small data-field="wrapped-size" /></dt><dd class="good" data-field="wrapped" />
+                </dl>
+              </div>
+            </div>
+          )}
+          {slug === 'artifacts' && (
+            <div class="stack">
+              <div class="sheet download">
+                <div class="title"><b>runtime-linux-x64.tar.gz</b><button class="press primary">Start the download</button></div>
+                <div class="track"><i /><i /></div>
+                <p class="message" role="status">Not in the store</p>
+                <ul class="mirrors" role="list">
+                  <li><b>mirror-1.example.com</b><span>Waiting</span></li>
+                  <li><b>mirror-2.example.com</b><span>Waiting</span></li>
+                </ul>
+                <ol class="steps" role="list"><li>Check the SHA-256</li><li>Unpack</li><li>Store</li></ol>
+              </div>
+              <div class="sheet dark stored"><Icon name="artifacts" size={26} /><p><b>sha256/9f2c41d7a05be386…</b><small>One read-only folder for every program</small></p></div>
+            </div>
+          )}
+        </div>
+      </div>
+    ))
+  }
+</service-stage>
+
+<script>
+  import { scenes } from '../../scripts/scenes';
+
+  customElements.define(
+    'service-stage',
+    class extends HTMLElement {
+      connectedCallback() {
+        const tabs = [...this.querySelectorAll<HTMLElement>('[role=tab]')];
+        const running = new Set<string>();
+        const select = (selected: HTMLElement) => {
+          tabs.forEach((tab) => {
+            tab.ariaSelected = String(tab === selected);
+            tab.tabIndex = tab === selected ? 0 : -1;
+            document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = tab !== selected;
+          });
+          const scene = document.getElementById(selected.getAttribute('aria-controls')!)!;
+          const name = scene.dataset.scene!;
+          if (!running.has(name)) {
+            running.add(name);
+            scenes[name](scene);
+          }
+        };
+        tabs.forEach((tab, index) => {
+          tab.addEventListener('click', () => select(tab));
+          tab.addEventListener('keydown', ({ key }) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[key];
+            if (!step) return;
+            const next = tabs.at((index + step) % tabs.length)!;
+            select(next);
+            next.focus();
+          });
+        });
+        select(tabs[0]);
+      }
+    },
+  );
+</script>
+
+<style is:global>
+  .stage {
+    display: block;
+    padding: 0.5rem;
+    border-radius: 1.4rem;
+    background: rgb(255 253 249 / 0.6);
+    background: linear-gradient(#eee6db, #f6f1ea);
+    box-shadow: inset 0 1px 0 #fff, var(--shadow-large);
+  }
+  .stage .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.25rem;
+    padding-bottom: 0.5rem;
+  }
+  .stage [role='tab'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    height: 3.1rem;
+    border: 0;
+    border-radius: 0.95rem;
+    background: none;
+    color: var(--brown-muted);
+    font: 580 0.975rem var(--font-text);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+  .stage [role='tab']:hover {
+    color: var(--espresso);
+    background: rgb(255 255 255 / 0.45);
+  }
+  .stage [role='tab'][aria-selected='true'] {
+    background: #fff;
+    box-shadow: var(--shadow-small);
+    color: var(--espresso);
+  }
+  .stage [role='tab'][aria-selected='true'] svg {
+    color: var(--matcha-deep);
+  }
+  .stage .scene {
+    display: grid;
+    grid-template-columns: 21rem minmax(0, 1fr);
+    min-height: 33rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #fffefc;
+    box-shadow: var(--shadow-small);
+  }
+  .stage .scene[hidden] {
+    display: none;
+  }
+  .stage .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem 1rem 2.5rem 2.5rem;
+    animation: arrive 0.4s ease-out;
+  }
+  .stage .words h3 {
+    font-size: 1.85rem;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .stage .words p {
+    margin: 1rem 0 1.5rem;
+    color: var(--brown-muted);
+  }
+  .stage .words a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: max-content;
+    font-weight: 600;
+    color: var(--matcha-deep);
+    text-decoration: none;
+  }
+  .stage .words a svg {
+    transition: translate 0.2s;
+  }
+  .stage .words a:hover svg {
+    translate: 3px 0;
+  }
+  /* The floor is a dotted ground that fades out at its edges, with the cards standing on it. */
+  .stage .floor {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: 2.5rem;
+    background: radial-gradient(38rem 26rem at 60% 45%, #e6eed6 0%, rgb(230 238 214 / 0) 75%);
+    animation: arrive 0.5s 0.05s ease-out backwards;
+  }
+  .stage .floor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #cbbfae 1px, transparent 1.2px) 0 0 / 1.25rem 1.25rem;
+    mask: radial-gradient(75% 75% at 60% 50%, #000 25%, transparent);
+  }
+  .stage .floor > * {
+    position: relative;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+  .stage .stack {
+    display: grid;
+    gap: 1rem;
+    max-width: 42rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .stage .sheet {
+    padding: 1.25rem;
+    border-radius: 0.95rem;
+    background: #fff;
+    box-shadow: var(--shadow-card);
+  }
+  .stage .sheet.dark {
+    background: linear-gradient(#2a1f19, #1d1511);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), var(--shadow-card);
+    color: #efe6dc;
+  }
+  .stage .sheet h4 {
+    margin: 0 0 0.9rem;
+    font-size: 1rem;
+  }
+  .stage b {
+    font-weight: 620;
+  }
+  .stage .press {
+    padding: 0.45rem 0.85rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: linear-gradient(#fff, #f6f1ea);
+    box-shadow: 0 0 0 1px rgb(42 31 25 / 0.12), 0 1px 2px rgb(42 31 25 / 0.12);
+    color: var(--espresso);
+    font: 580 0.88rem var(--font-text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: translate 0.08s, opacity 0.15s;
+  }
+  .stage .press:hover {
+    background: #f3ede4;
+  }
+  .stage .press:active {
+    translate: 0 1px;
+  }
+  .stage .press:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .stage .press.primary {
+    background: linear-gradient(#66863a, #506d2b);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 3px rgb(50 70 25 / 0.5);
+    color: #fff;
+  }
+  .stage .press.primary:hover {
+    background: #4c6828;
+  }
+  .stage .press.danger:hover:enabled {
+    color: #a3341f;
+  }
+  .stage input:not([type]) {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: #fbf8f4;
+    box-shadow: inset 0 0 0 1px rgb(42 31 25 / 0.14), inset 0 1px 2px rgb(42 31 25 / 0.06);
+    color: var(--espresso);
+    font: 0.86rem var(--font-code);
+  }
+  .stage label {
+    font-size: 0.86rem;
+    font-weight: 560;
+  }
+  .stage label > input:not([type]) {
+    margin-top: 0.35rem;
+  }
+
+  /* Supervisor */
+  .stage .row {
+    display: grid;
+    grid-template-columns: 1.1fr 1.2fr 0.7fr 0.7fr 3.7rem;
+    align-items: center;
+    height: 3.4rem;
+    border-top: 1px solid #efe8df;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage .row.head {
+    height: 1.6rem;
+    padding-bottom: 0.7rem;
+    border: 0;
+    font-size: 0.84rem;
+    color: var(--brown-muted);
+  }
+  .stage .sheet:has(> .row) {
+    padding-bottom: 0.4rem;
+  }
+  .stage .state {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .stage .state i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #cf5a3c;
+    transition: background 0.2s;
+  }
+  .stage [data-state='running'] .state i {
+    background: #7da03f;
+    box-shadow: 0 0 0 4px rgb(125 160 63 / 0.18);
+  }
+  .stage [data-state='exited'] .state {
+    color: #a3341f;
+  }
+  .stage .journal {
+    height: 11.2rem;
+    overflow: hidden;
+    font: 0.82rem/1.7 var(--font-code);
+  }
+  .stage .journal p {
+    display: flex;
+    gap: 0.9rem;
+    margin: 0;
+    animation: arrive 0.25s ease-out;
+  }
+  .stage .journal time {
+    color: #9c8878;
+  }
+  .stage .journal b {
+    min-width: 4.8rem;
+    font-weight: 500;
+    color: #d9b79c;
+  }
+  .stage .journal .bad {
+    color: #f0957c;
+  }
+  .stage .journal .good {
+    color: #b9d38c;
+  }
+
+  /* Pub/Sub */
+  .stage .flow {
+    display: grid;
+    grid-template-columns: auto auto minmax(12.5rem, 15rem);
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+  .stage .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .stage .wires path {
+    fill: none;
+    stroke: #b08e74;
+    stroke-width: 1.75;
+    transition: stroke 0.2s;
+  }
+  .stage .wires path.closed {
+    stroke: #d9cdbf;
+    stroke-dasharray: 5 5;
+  }
+  .stage .wires circle {
+    fill: #6d9130;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .stage .publisher,
+  .stage .subscription,
+  .stage .topic {
+    position: relative;
+  }
+  .stage .publisher b {
+    display: block;
+    margin-bottom: 0.8rem;
+  }
+  .stage .topic {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.35rem;
+    width: 7rem;
+    height: 7rem;
+    border-radius: 1.4rem;
+    background: linear-gradient(#2f231c, #1b130f);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), var(--shadow-card);
+    color: #fff;
+  }
+  .stage .topic svg {
+    color: #b9d38c;
+  }
+  .stage .subscriptions {
+    display: grid;
+    gap: 1rem;
+  }
+  .stage .subscription label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .stage .subscription p {
+    display: flex;
+    gap: 0.3rem;
+    margin: 0.7rem 0 0;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--brown-muted);
+  }
+  .stage .subscription em {
+    margin-inline-start: auto;
+    font-style: normal;
+  }
+  .stage .subscription.behind em {
+    font-weight: 620;
+    color: #a3541f;
+  }
+  .stage [role='switch'] {
+    appearance: none;
+    width: 2.4rem;
+    height: 1.4rem;
+    margin: 0;
+    border-radius: 1rem;
+    background: #d8ccbd;
+    box-shadow: inset 0 1px 2px rgb(42 31 25 / 0.2);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .stage [role='switch']::before {
+    content: '';
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.15rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(42 31 25 / 0.35);
+    transition: translate 0.2s;
+  }
+  .stage [role='switch']:checked {
+    background: #6f9135;
+  }
+  .stage [role='switch']:checked::before {
+    translate: 1rem 0;
+  }
+
+  /* State */
+  .stage .write {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr auto;
+    gap: 0.8rem;
+    align-items: end;
+  }
+  .stage .write .press {
+    height: 2.3rem;
+    padding-inline: 1.2rem;
+  }
+  .stage .check {
+    display: flex;
+    grid-column: 1 / 3;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 450;
+  }
+  .stage [type='checkbox'],
+  .stage [type='radio'] {
+    accent-color: var(--matcha-deep);
+  }
+  .stage .answer {
+    grid-column: 1 / -1;
+    min-height: 1.4rem;
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.4rem;
+    color: var(--matcha-deep);
+  }
+  .stage .answer.failed {
+    color: #a3341f;
+  }
+  .stage fieldset {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+  }
+  .stage fieldset label {
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.45rem;
+    color: var(--brown-muted);
+    cursor: pointer;
+  }
+  .stage fieldset input {
+    position: absolute;
+    opacity: 0;
+  }
+  .stage fieldset label:has(:checked) {
+    background: #e9f0dc;
+    color: #456022;
+  }
+  .stage fieldset label:has(:focus-visible) {
+    outline: 2px solid var(--matcha-deep);
+  }
+  .stage .entries {
+    height: 10.4rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .stage .entries li {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.9rem;
+    height: 2.6rem;
+    border-top: 1px solid #efe8df;
+    font-size: 0.86rem;
+  }
+  .stage .entries code {
+    overflow: hidden;
+    font: 0.82rem var(--font-code);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stage .entries b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage .entries span {
+    font-size: 0.8rem;
+    color: var(--brown-muted);
+  }
+  .stage .entries button {
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: none;
+    color: var(--brown-muted);
+    font: 0.82rem var(--font-text);
+    cursor: pointer;
+  }
+  .stage .entries button:hover {
+    background: #f6e9e4;
+    color: #a3341f;
+  }
+  .stage .entries .changed {
+    animation: written 1.2s ease-out;
+  }
+  .stage .entries .empty {
+    display: block;
+    line-height: 2.6rem;
+    color: var(--brown-muted);
+  }
+  @keyframes written {
+    from {
+      background: #dcebc0;
+    }
+  }
+
+  /* KMS */
+  .stage .vault {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) 7rem minmax(0, 1fr);
+    align-items: center;
+  }
+  .stage dl {
+    margin: 1rem 0 0;
+  }
+  .stage dt {
+    margin-top: 0.8rem;
+    font-size: 0.86rem;
+    font-weight: 560;
+  }
+  .stage dt small {
+    margin-inline-start: 0.3rem;
+    font-weight: 400;
+    opacity: 0.7;
+  }
+  .stage dd {
+    height: 4.5em;
+    margin: 0.3rem 0 0;
+    overflow: hidden;
+    font: 0.76rem/1.42 var(--font-code);
+    overflow-wrap: anywhere;
+    color: #8d6a50;
+  }
+  .stage dd.good {
+    color: #5b7a30;
+  }
+  .stage dl + .press {
+    margin-top: 0.9rem;
+  }
+  .stage .dark dd {
+    height: 7.2em;
+    color: #b9d38c;
+  }
+  .stage .lock {
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    margin-bottom: 1.1rem;
+    border-radius: 1.1rem;
+    background: linear-gradient(#a5c36b, #6d8f33);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0.6rem 1.6rem -0.3rem rgb(160 195 100 / 0.5);
+    color: #1b2410;
+  }
+  .stage .links {
+    display: grid;
+    gap: 2.8rem;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--brown-muted);
+  }
+  .stage .link {
+    position: relative;
+    padding-bottom: 0.45rem;
+    border-bottom: 1.75px solid #b08e74;
+  }
+  .stage .link::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #6d9130;
+    opacity: 0;
+  }
+  .stage .link.active::after {
+    animation: send 0.7s ease-in-out;
+  }
+  .stage .link.back.active::after {
+    animation: send 0.7s 0.7s ease-in-out reverse;
+  }
+  @keyframes send {
+    from {
+      left: 0;
+      opacity: 1;
+    }
+    to {
+      left: calc(100% - 10px);
+      opacity: 1;
+    }
+  }
+
+  /* Artifacts */
+  .stage .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .stage .track {
+    display: flex;
+    height: 0.6rem;
+    margin-top: 1.2rem;
+    overflow: hidden;
+    border-radius: 0.3rem;
+    background: #eee6db;
+    box-shadow: inset 0 1px 2px rgb(42 31 25 / 0.12);
+  }
+  .stage .track i {
+    width: 0;
+    background: linear-gradient(#b98c6b, #a07253);
+  }
+  .stage .track i + i {
+    background: linear-gradient(#93b451, #759738);
+  }
+  .stage .message {
+    margin: 0.6rem 0 1rem;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--brown-muted);
+  }
+  .stage .mirrors,
+  .stage .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stage .mirrors li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-top: 1px solid #efe8df;
+    font-size: 0.92rem;
+  }
+  .stage .mirrors span {
+    color: var(--brown-muted);
+  }
+  .stage .mirrors [data-status='failed'] span {
+    color: #a3341f;
+  }
+  .stage .mirrors :is([data-status='active'], [data-status='done']) span {
+    color: var(--matcha-deep);
+  }
+  .stage .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+  .stage .steps li {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.5rem;
+    background: #f6f1ea;
+    font-size: 0.85rem;
+    font-weight: 560;
+    color: var(--brown-muted);
+    transition: background 0.3s, color 0.3s;
+  }
+  .stage .steps [data-status='active'] {
+    background: #efe2d3;
+    color: #7d4f2c;
+  }
+  .stage .steps [data-status='done'] {
+    background: #e4eed1;
+    color: #456022;
+  }
+  .stage .stored {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0.6;
+    filter: saturate(0);
+    transition: opacity 0.5s, filter 0.5s;
+  }
+  .stage .has-artifact .stored {
+    opacity: 1;
+    filter: none;
+  }
+  .stage .stored svg {
+    flex: none;
+    color: #b9d38c;
+  }
+  .stage .stored p {
+    min-width: 0;
+    margin: 0;
+  }
+  .stage .stored b {
+    display: block;
+    font: 0.9rem var(--font-code);
+    overflow-wrap: anywhere;
+  }
+  .stage .stored small {
+    font-size: 0.86rem;
+    color: #c3b0a1;
+  }
+
+  @media (max-width: 76rem) {
+    .stage .scene {
+      grid-template-columns: 19rem minmax(0, 1fr);
+    }
+    .stage .words {
+      padding-inline-start: 1.75rem;
+    }
+    .stage .floor {
+      padding: 2rem 1.5rem;
+    }
+  }
+  @media (max-width: 66rem) {
+    .stage .scene {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stage .words {
+      padding: 2rem 1.5rem 0.5rem;
+    }
+    .stage .words p {
+      max-width: 42rem;
+    }
+    .stage .floor {
+      padding: 1.5rem;
+    }
+  }
+  @media (max-width: 44rem) {
+    .stage {
+      padding: 0.35rem;
+      border-radius: 1.2rem;
+    }
+    .stage .tabs {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.1rem;
+      padding-bottom: 0.35rem;
+    }
+    .stage [role='tab'] {
+      flex-direction: column;
+      gap: 0.3rem;
+      height: 3.9rem;
+      padding: 0;
+      font-size: clamp(0.62rem, 3.1vw, 0.85rem);
+    }
+    .stage .words {
+      padding: 1.5rem 1.15rem 0.25rem;
+    }
+    .stage .floor {
+      padding: 1rem 0.75rem 1.25rem;
+    }
+    .stage .row {
+      grid-template-columns: 1fr 1.25fr 0.8fr 3.4rem;
+      font-size: 0.9rem;
+    }
+    .stage .extra {
+      display: none;
+    }
+    .stage .flow {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 2.2rem;
+    }
+    .stage .subscriptions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      width: 100%;
+    }
+    .stage .subscription {
+      padding: 0.75rem 0.6rem;
+    }
+    .stage .subscription label {
+      flex-direction: column;
+      align-items: start;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .stage .subscription p {
+      display: block;
+      font-size: 0.8rem;
+    }
+    .stage .subscription em {
+      display: block;
+    }
+    .stage .write {
+      grid-template-columns: 1fr auto;
+    }
+    .stage .write > label:nth-child(-n + 2) {
+      grid-column: 1 / -1;
+    }
+    .stage .write .press {
+      grid-area: 3 / 2;
+    }
+    .stage .check {
+      grid-area: 3 / 1;
+    }
+    .stage .entries li {
+      grid-template-columns: 4rem minmax(0, 1fr) auto;
+    }
+    .stage .entries span {
+      display: none;
+    }
+    .stage .journal b {
+      min-width: 4rem;
+    }
+    .stage .journal time {
+      display: none;
+    }
+    .stage .vault {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .stage .links {
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .stage .dark dd {
+      height: 5.8em;
+    }
+  }
+  @media (max-width: 24rem) {
+    .stage .sheet {
+      padding-inline: 0.9rem;
+    }
+    .stage .row {
+      grid-template-columns: 1fr 1.15fr 3.2rem;
+    }
+    .stage .row > :nth-child(4) {
+      display: none;
+    }
+    .stage .entries li {
+      grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+      gap: 0.5rem;
+    }
+    .stage .steps {
+      grid-template-columns: 1fr;
+    }
+    .stage .subscription {
+      padding: 0.7rem 0.45rem;
+    }
+    .stage .subscription p {
+      font-size: 0.74rem;
+    }
+  }
+</style>

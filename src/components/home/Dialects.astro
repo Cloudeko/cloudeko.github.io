@@ -1,0 +1,247 @@
+---
+import Icon from '../Icon.astro';
+
+// The SQL and the values are the output of cloudeko-database for each filter and dialect.
+const databases = [
+  { name: 'PostgreSQL', sql: [
+    `SELECT "t0".* FROM "orders" AS "t0" WHERE (("t0"."state" = $1) AND ("t0"."total" > $2)) ORDER BY "t0"."id" ASC LIMIT 20`,
+    `SELECT "t0".* FROM "orders" AS "t0" WHERE (("t0"."region" = $1) OR ("t0"."total" >= $2)) ORDER BY "t0"."id" ASC LIMIT 20`,
+    `SELECT "t0".* FROM "orders" AS "t0" WHERE ((("t0"."note" ->> CAST($1 AS text)) IS NOT NULL) AND (NOT ("t0"."state" = $2))) ORDER BY "t0"."id" ASC LIMIT 20`] },
+  { name: 'MariaDB', sql: [
+    'SELECT `t0`.* FROM `orders` AS `t0` WHERE ((`t0`.`state` = ?) AND (`t0`.`total` > ?)) ORDER BY `t0`.`id` ASC LIMIT 20',
+    'SELECT `t0`.* FROM `orders` AS `t0` WHERE ((`t0`.`region` = ?) OR (`t0`.`total` >= ?)) ORDER BY `t0`.`id` ASC LIMIT 20',
+    'SELECT `t0`.* FROM `orders` AS `t0` WHERE ((JSON_VALUE(`t0`.`note`, ?) IS NOT NULL) AND (NOT (`t0`.`state` = ?))) ORDER BY `t0`.`id` ASC LIMIT 20'] },
+  { name: 'SQL Server', sql: [
+    'SELECT TOP (20) [t0].* FROM [orders] AS [t0] WHERE (([t0].[state] = @p1) AND ([t0].[total] > @p2)) ORDER BY [t0].[id] ASC',
+    'SELECT TOP (20) [t0].* FROM [orders] AS [t0] WHERE (([t0].[region] = @p1) OR ([t0].[total] >= @p2)) ORDER BY [t0].[id] ASC',
+    'SELECT TOP (20) [t0].* FROM [orders] AS [t0] WHERE ((JSON_VALUE([t0].[note], @p1) IS NOT NULL) AND (NOT ([t0].[state] = @p2))) ORDER BY [t0].[id] ASC'] },
+  { name: 'SQLite', sql: [
+    `SELECT "t0".* FROM "orders" AS "t0" WHERE (("t0"."state" = ?) AND ("t0"."total" > ?)) ORDER BY "t0"."id" ASC LIMIT 20`,
+    `SELECT "t0".* FROM "orders" AS "t0" WHERE (("t0"."region" = ?) OR ("t0"."total" >= ?)) ORDER BY "t0"."id" ASC LIMIT 20`,
+    `SELECT "t0".* FROM "orders" AS "t0" WHERE ((CAST(json_extract("t0"."note", ?) AS TEXT) IS NOT NULL) AND (NOT ("t0"."state" = ?))) ORDER BY "t0"."id" ASC LIMIT 20`] },
+];
+const filters = [
+  { text: 'state = "OPEN" AND total > 100', values: ['OPEN', '100'] },
+  { text: 'region = "US" OR total >= 300', values: ['US', '300'] },
+  { text: 'note:"fragile" AND NOT state = "PAID"', values: ['fragile', 'PAID'], path: ['$."fragile"', 'PAID'] },
+];
+const lines = (sql) => sql.split(/ (?=FROM|WHERE|ORDER BY|LIMIT)/);
+const tokens = (line) =>
+  line.split(/(\b(?:SELECT|TOP|FROM|AS|WHERE|AND|OR|NOT|IS|NULL|ORDER BY|ASC|LIMIT|CAST|TEXT|text)\b|\$\d|@p\d|\?)/).map((text) => ({
+    text,
+    kind: /^(\$\d|@p\d|\?)$/.test(text) ? 'value' : /^[A-Za-z ]+$/.test(text) && text.trim() ? 'word' : '',
+  }));
+---
+
+<sql-dialects class="dialects">
+  <div class="choices">
+    <h3>Write one filter</h3>
+    <fieldset class="filters">
+      <legend class="sr-only">Filter</legend>
+      {filters.map(({ text }, index) => <label><input type="radio" name="filter" value={index} checked={index === 0} /><code>{text}</code></label>)}
+    </fieldset>
+    <p>
+      The syntax is AIP-160, so you can accept it from the users of your API. Every value becomes a placeholder and never
+      part of the SQL.
+    </p>
+    <a href="/docs/database/">Database docs <Icon name="arrow" size={18} /></a>
+  </div>
+  <div class="output">
+    <fieldset class="databases">
+      <legend class="sr-only">Database</legend>
+      {databases.map(({ name }, index) => <label><input type="radio" name="database" value={index} checked={index === 0} />{name}</label>)}
+    </fieldset>
+    {
+      databases.map(({ sql, name }, database) =>
+        sql.map((statement, filter) => (
+          <div class="statement" data-key={`${database}-${filter}`} hidden={database + filter > 0}>
+            <pre><code>{lines(statement).map((line) => <span class="line">{tokens(line).map(({ text, kind }) => (kind ? <span class={kind}>{text}</span> : text))}</span>)}</code></pre>
+            <p>
+              Values
+              {(name !== 'PostgreSQL' && filters[filter].path ? filters[filter].path : filters[filter].values).map((value) => <code>{value}</code>)}
+            </p>
+          </div>
+        )),
+      )
+    }
+  </div>
+</sql-dialects>
+
+<script>
+  customElements.define(
+    'sql-dialects',
+    class extends HTMLElement {
+      connectedCallback() {
+        const chosen = (name: string) => this.querySelector<HTMLInputElement>(`[name=${name}]:checked`)!.value;
+        const show = () => {
+          const key = `${chosen('database')}-${chosen('filter')}`;
+          this.querySelectorAll<HTMLElement>('.statement').forEach((statement) => (statement.hidden = statement.dataset.key !== key));
+        };
+        this.addEventListener('change', show);
+        show();
+      }
+    },
+  );
+</script>
+
+<style>
+  .dialects {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    overflow: hidden;
+    border-radius: 1.4rem;
+    background: #fffefc;
+    box-shadow: var(--shadow-card);
+  }
+  .choices {
+    padding: clamp(1.5rem, 3.5vw, 3rem);
+  }
+  h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+  }
+  p {
+    margin: 1.4rem 0;
+    color: var(--brown-muted);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: var(--matcha-deep);
+    text-decoration: none;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+  label {
+    cursor: pointer;
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--matcha);
+    outline-offset: 2px;
+  }
+  .filters {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .filters label {
+    padding: 0.8rem 1rem;
+    border-radius: 0.7rem;
+    background: #f7f2eb;
+    font-size: 0.86rem;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .filters label:hover {
+    background: #f1eae0;
+  }
+  .filters label:has(:checked) {
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--matcha), 0 0.5rem 1.2rem -0.6rem rgb(80 110 40 / 0.5);
+  }
+  .output {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    background:
+      radial-gradient(70% 80% at 100% 0%, rgb(143 174 82 / 0.28), transparent),
+      linear-gradient(#2a1e18, #1a120e);
+    color: #efe6dc;
+  }
+  .databases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.3rem;
+    border-radius: 0.8rem;
+    background: rgb(0 0 0 / 0.3);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.07);
+  }
+  .databases label {
+    padding: 0.45rem 0.95rem;
+    border-radius: 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 560;
+    color: #cbb9aa;
+  }
+  .databases label:hover {
+    color: #fff;
+  }
+  .databases label:has(:checked) {
+    background: linear-gradient(#a9c870, #86a748);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
+    color: #18200d;
+  }
+  .statement {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 19rem;
+    animation: change 0.25s ease-out;
+  }
+  .statement[hidden] {
+    display: none;
+  }
+  @keyframes change {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+  pre {
+    margin: 2rem 0 1rem;
+    font-size: clamp(0.86rem, 1.25vw, 1.05rem);
+    line-height: 1.85;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  code {
+    font-family: var(--font-code);
+  }
+  .line {
+    display: block;
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+  }
+  .word {
+    color: #d9ae8d;
+  }
+  .value {
+    padding: 0.1em 0.3em;
+    border-radius: 0.3em;
+    background: rgb(169 200 112 / 0.2);
+    color: #cfe3a6;
+  }
+  .statement p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: #b7a393;
+  }
+  .statement p code {
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.4rem;
+    background: rgb(169 200 112 / 0.2);
+    font-size: 0.84rem;
+    color: #cfe3a6;
+  }
+  @media (max-width: 62rem) {
+    .dialects {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+@import '@fontsource-variable/mona-sans';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+  --font-text: 'Mona Sans Variable', sans-serif;
+  --font-code: 'Geist Mono Variable', monospace;
+
+  --paper: #161210;
+  --surface: #1e1916;
+  --card: #1a1613;
+  --code: #221b17;
+  --line: #342b26;
+  --text: #f4efe9;
+  --muted: #b0a298;
+  --mocha: #cfab90;
+  --matcha: #b4cf8a;
+  --matcha-soft: #28301d;
+  --button: #b4cf8a;
+  --button-hover: #c6dea1;
+  --on-button: #1a2210;
+}
+
+:root[data-theme='light'] {
+  --paper: #fdfcfa;
+  --surface: #f6f2ed;
+  --card: #ffffff;
+  --code: #f7f2eb;
+  --line: #e5ddd3;
+  --text: #2a1f19;
+  --muted: #6d5e54;
+  --mocha: #7d5c46;
+  --matcha: #55722f;
+  --matcha-soft: #e9f0dc;
+  --button: #55722f;
+  --button-hover: #435c23;
+  --on-button: #ffffff;
+}

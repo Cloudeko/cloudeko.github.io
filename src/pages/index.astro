@@ -1,0 +1,108 @@
+---
+import '../styles/tokens.css';
+import '../styles/home.css';
+import CatCloud from '../components/home/CatCloud.astro';
+import Dialects from '../components/home/Dialects.astro';
+import Libraries from '../components/home/Libraries.astro';
+import Navigation from '../components/home/Navigation.astro';
+import Stage from '../components/home/Stage.astro';
+import Startup from '../components/home/Startup.astro';
+import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
+import { groups } from '../projects.js';
+
+const title = 'Cloudeko: the building blocks of an application, on one machine';
+const description =
+  'Small services and Java libraries for applications that run on one machine. Each service is a native binary on a Unix domain socket.';
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#17110e" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Navigation />
+    <main id="main">
+      <section class="hero">
+        <div class="wide">
+          <CatCloud />
+          <div class="words">
+            <h1>The building blocks of an application, on one machine</h1>
+            <p>Cloudeko is a family of small services and Java libraries. Take one, or run your whole application on them.</p>
+            <div class="actions">
+              <a class="button" href="/docs/">Read the docs</a>
+              <a class="button quiet" href="https://github.com/Cloudeko"><Icon name="github" size={18} />View on GitHub</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wide services" id="services" aria-label="Services">
+        <Stage />
+        <ul class="facts" role="list">
+          <li><b>One native binary</b>No container, and no Java on the machine.</li>
+          <li><b>One Unix socket</b>No network port to open or protect.</li>
+          <li><b>gRPC for every call</b>State and Pub/Sub answer HTTP and JSON too.</li>
+          <li><b>Linux and Windows</b>Binaries for x64, and for arm64 on Linux.</li>
+        </ul>
+      </section>
+
+      <section class="wide libraries" id="libraries">
+        <div class="heading">
+          <h2>Libraries that know your database</h2>
+          <p>The same code runs on PostgreSQL, MariaDB, SQL Server, and SQLite. This is the SQL that each one gets.</p>
+        </div>
+        <Dialects />
+        <Libraries />
+      </section>
+
+      <section class="night" id="command-line">
+        <div class="wide">
+          <div>
+            <h2>One command starts it all</h2>
+            <p>
+              The <code>cloudeko</code> command builds your application, starts every part in the right order, and packages
+              it with each binary and runtime that it needs. A server then runs it with no internet.
+            </p>
+            <p>It is in development, and has no release yet.</p>
+            <a class="button" href="https://github.com/Cloudeko/cloudeko"><Icon name="github" size={18} />Follow it on GitHub</a>
+          </div>
+          <Startup />
+        </div>
+        <footer>
+          <div class="wide">
+            <div>
+              <a class="brand" href="/" translate="no"><Mark />Cloudeko</a>
+              <p>Open source under the Apache License 2.0.</p>
+            </div>
+            {
+              groups.slice(0, 2).map(({ label, projects }) => (
+                <nav aria-label={label}>
+                  <b>{label}</b>
+                  {projects.map(({ slug, name }) => <a href={`/docs/${slug}/`}>{name}</a>)}
+                </nav>
+              ))
+            }
+            <nav aria-label="Cloudeko">
+              <b>Cloudeko</b>
+              <a href="/docs/">Docs</a>
+              <a href="https://github.com/Cloudeko">GitHub</a>
+            </nav>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+:root {
+  --sl-font: var(--font-text);
+  --sl-font-mono: var(--font-code);
+  --sl-line-height: 1.7;
+  --sl-content-width: 46rem;
+  --sl-sidebar-width: 17.5rem;
+  --sl-text-body: 0.97rem;
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.2rem;
+  --sl-text-h4: 1.05rem;
+
+  --sl-color-white: var(--text);
+  --sl-color-gray-1: #e9e1d9;
+  --sl-color-gray-2: #d3c8bf;
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: #6f6158;
+  --sl-color-gray-5: var(--line);
+  --sl-color-gray-6: var(--surface);
+  --sl-color-black: var(--paper);
+  --sl-color-bg-nav: var(--paper);
+  --sl-color-bg-sidebar: var(--paper);
+  --sl-color-accent-low: var(--matcha-soft);
+  --sl-color-accent: var(--matcha);
+  --sl-color-accent-high: var(--matcha);
+  --sl-color-text-accent: var(--matcha);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline-shade: var(--line);
+}
+
+:root[data-theme='light'] {
+  --sl-color-gray-1: #35281f;
+  --sl-color-gray-2: #46382f;
+  --sl-color-gray-4: #9a8a7e;
+  --sl-color-gray-7: var(--surface);
+}
+
+@media (min-width: 50em) {
+  :root {
+    --sl-text-h1: 2.5rem;
+    --sl-text-h2: 1.6rem;
+    --sl-text-h3: 1.2rem;
+    --sl-text-h4: 1.05rem;
+  }
+}
+
+.sl-markdown-content :is(h2, h3, h4) {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.sl-markdown-content h2:not(:first-child) {
+  margin-top: 3rem;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.sl-markdown-content code:not(pre code) {
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--surface);
+}
+
+.sl-markdown-content table:not(:where(.not-content *)) {
+  font-size: 0.9rem;
+}
+
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
+
+.right-sidebar {
+  border-inline-start: 0;
+}
+
+.right-sidebar-panel h2 {
+  font-size: 0.85rem;
+}
+
+/* The sidebar marks the current page with a tint, and every level has the same quiet size. */
+.sidebar-content .large {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sidebar-content a[aria-current='page'] {
+  background: var(--matcha-soft);
+  color: var(--matcha);
+  font-weight: 600;
+}
+
+site-search button[data-open-modal] {
+  border-radius: 0.5rem;
+  background: var(--surface);
+  border-color: var(--line);
+}

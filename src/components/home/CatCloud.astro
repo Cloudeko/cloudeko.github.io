@@ -1,0 +1,149 @@
+---
+---
+
+<cat-cloud aria-hidden="true"></cat-cloud>
+
+<script>
+  import { markPath } from '../../mark.js';
+
+  // The logo as a cloud of particles: they drift in, settle into the cat, and move out of the way of the pointer.
+  // The canvas covers the whole section, so a particle that moves far away is never cut off.
+  const colors = ['#f3ead9', '#dfe9c6', '#b9d38c', '#94b659', '#c39a7a'];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type Particle = { x: number; y: number; toX: number; toY: number; speedX: number; speedY: number; delay: number; phase: number; size: number; color: number };
+
+  customElements.define(
+    'cat-cloud',
+    class extends HTMLElement {
+      canvas = document.createElement('canvas');
+      section = this.closest('section')!;
+      context = this.canvas.getContext('2d')!;
+      particles: Particle[] = [];
+      pointer = { x: -1e4, y: -1e4 };
+      width = 0;
+      height = 0;
+      place = '';
+      started = 0;
+      frame = 0;
+
+      connectedCallback() {
+        this.section.prepend(this.canvas);
+        const observer = new ResizeObserver(() => this.layOut());
+        observer.observe(this);
+        observer.observe(this.section);
+        new IntersectionObserver(([entry]) => {
+          cancelAnimationFrame(this.frame);
+          if (entry.isIntersecting && !still) this.frame = requestAnimationFrame(this.draw);
+        }).observe(this);
+        this.section.addEventListener('pointermove', (event) => {
+          const box = this.canvas.getBoundingClientRect();
+          this.pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+        });
+        this.section.addEventListener('pointerleave', () => (this.pointer = { x: -1e4, y: -1e4 }));
+      }
+
+      layOut() {
+        const outer = this.section.getBoundingClientRect();
+        const inner = this.getBoundingClientRect();
+        const { width, height } = inner;
+        const place = [outer.width, outer.height, width, height, inner.left - outer.left, inner.top - outer.top].join();
+        if (!width || place === this.place) return;
+        Object.assign(this, { place, width: outer.width, height: outer.height });
+        const ratio = Math.min(devicePixelRatio, 2);
+        Object.assign(this.canvas, { width: outer.width * ratio, height: outer.height * ratio });
+        this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        const scale = Math.min(width / 372, height / 296);
+        const left = inner.left - outer.left + (width - 372 * scale) / 2;
+        const top = inner.top - outer.top + (height - 296 * scale) / 2;
+        const shape = new Path2D(markPath);
+        const probe = new OffscreenCanvas(1, 1).getContext('2d')!;
+        const step = Math.max(3.6, 5 * scale) / scale / 1.55;
+        const targets: [number, number][] = [];
+        for (let y = 0; y < 296; y += step) {
+          for (let x = 0; x < 372; x += step) {
+            const px = x + (Math.random() - 0.5) * step * 0.9;
+            const py = y + (Math.random() - 0.5) * step * 0.9;
+            if (probe.isPointInPath(shape, px, py, 'evenodd')) targets.push([px, py]);
+          }
+        }
+        const settled = this.started > 0 || still;
+        const make = (toX: number, toY: number, color: number, size: number): Particle => ({
+          x: settled ? toX : toX + (Math.random() - 0.35) * width * 0.9,
+          y: settled ? toY : toY + (Math.random() - 0.5) * height * 0.7,
+          toX, toY, speedX: 0, speedY: 0, size, color,
+          delay: Math.random() * 900,
+          phase: Math.random() * Math.PI * 2,
+        });
+        this.particles = targets.map(([x, y]) => {
+          // Light falls from the upper right, so the cat is milk and matcha, and the cloud below fades to mocha.
+          const light = (x / 372) * 0.55 + (1 - y / 296) * 0.6 + (Math.random() - 0.5) * 0.45;
+          const color = light > 0.85 ? 0 : light > 0.66 ? 1 : light > 0.46 ? 2 : light > 0.24 ? 3 : 4;
+          return make(left + x * scale, top + y * scale, color, 1.1 + Math.random() * 1.25);
+        });
+        // Mist around the cloud line.
+        for (let index = 0; index < 420; index++) {
+          const around = (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
+          this.particles.push(make(left + 186 * scale + around * 250 * scale, top + 270 * scale + (Math.random() - 0.5) * 90 * scale * Math.random(), Math.random() < 0.6 ? 4 : 3, 0.6 + Math.random() * 0.8));
+        }
+        if (still) this.paint();
+      }
+
+      draw = (now: number) => {
+        this.started ||= now;
+        const elapsed = now - this.started;
+        const { x: pointerX, y: pointerY } = this.pointer;
+        for (const particle of this.particles) {
+          const drift = particle.size < 1.1 ? 9 : 1.1;
+          const toX = particle.toX + Math.sin(now / 1900 + particle.phase) * drift;
+          const toY = particle.toY + Math.cos(now / 2300 + particle.phase) * drift * 0.7;
+          const pull = elapsed < particle.delay ? 0.0004 : 0.012;
+          particle.speedX += (toX - particle.x) * pull;
+          particle.speedY += (toY - particle.y) * pull;
+          const deltaX = particle.x - pointerX;
+          const deltaY = particle.y - pointerY;
+          const distance = deltaX * deltaX + deltaY * deltaY;
+          if (distance < 9000) {
+            const push = (1 - distance / 9000) * 1.5;
+            const length = Math.sqrt(distance) || 1;
+            particle.speedX += (deltaX / length) * push;
+            particle.speedY += (deltaY / length) * push;
+          }
+          particle.speedX *= 0.88;
+          particle.speedY *= 0.88;
+          particle.x += particle.speedX;
+          particle.y += particle.speedY;
+        }
+        this.paint();
+        this.frame = requestAnimationFrame(this.draw);
+      };
+
+      paint() {
+        this.context.clearRect(0, 0, this.width, this.height);
+        colors.forEach((color, index) => {
+          this.context.fillStyle = color;
+          this.context.beginPath();
+          for (const { x, y, size, color: own } of this.particles) {
+            if (own !== index) continue;
+            this.context.moveTo(x + size, y);
+            this.context.arc(x, y, size, 0, 7);
+          }
+          this.context.fill();
+        });
+      }
+    },
+  );
+</script>
+
+<style is:global>
+  cat-cloud {
+    display: block;
+  }
+  section > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>

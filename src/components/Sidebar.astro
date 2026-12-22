@@ -1,0 +1,107 @@
+---
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { groups } from '../projects.js';
+import Icon from './Icon.astro';
+
+const { project } = Astro.locals.starlightRoute.entry.data;
+---
+
+{
+  project && (
+    <details class="switcher">
+      <summary>
+        <span class="name"><Icon name={project.slug} />{project.name}</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="m5 6 3-3 3 3M5 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        <span class="sr-only">Switch project</span>
+      </summary>
+      <div class="list">
+        {groups.map(({ label, projects }) => (
+          <>
+            <p>{label}</p>
+            <ul role="list">
+              {projects.map(({ slug, name }) => (
+                <li>
+                  <a href={`/docs/${slug}/`} aria-current={slug === project.slug ? 'true' : undefined}><Icon name={slug} size={18} />{name}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </div>
+    </details>
+  )
+}
+<Default />
+
+<style>
+  .switcher {
+    position: relative;
+    z-index: 1;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.925rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    border-color: var(--mocha);
+  }
+  .list {
+    position: absolute;
+    inset: calc(100% + 0.35rem) 0 auto;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    background: var(--paper);
+    box-shadow: 0 1rem 2.5rem -0.75rem rgb(30 18 10 / 0.35);
+  }
+  p {
+    padding: 0.4rem 0.6rem 0.2rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .name :global(svg),
+  a :global(svg) {
+    color: var(--matcha);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  a:hover {
+    background: var(--surface);
+  }
+  a[aria-current] {
+    color: var(--matcha);
+    font-weight: 600;
+  }
+</style>

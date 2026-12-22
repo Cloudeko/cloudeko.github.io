@@ -1,0 +1,42 @@
+---
+import Mark from './Mark.astro';
+---
+
+<div class="title">
+  <a href="/" class="home" translate="no"><Mark />Cloudeko</a>
+  <a href="/docs/" class="docs">Docs</a>
+</div>
+
+<style>
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    white-space: nowrap;
+  }
+  a {
+    text-decoration: none;
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .home :global(.mark) {
+    width: 2.1rem;
+    color: var(--matcha);
+  }
+  .docs {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--line);
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .docs:hover {
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+const { entry, id } = Astro.locals.starlightRoute;
+const { title, project } = entry.data;
+const isOverview = project && id === `docs/${project.slug}`;
+const searchTitle = project && !isOverview ? `${title} (${project.name})` : title;
+---
+
+{
+  project && (
+    <p class="project">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      {isOverview ? <span>{project.name}</span> : <a href={`/docs/${project.slug}/`}>{project.name}</a>}
+      <a class="version" href={`https://github.com/Cloudeko/${project.repo}${project.version ? `/releases/tag/${project.version}` : ''}`}>
+        {project.version ?? 'In development'}
+      </a>
+    </p>
+  )
+}
+{
+  id === 'docs' ? (
+    <div class="banner">
+      <div>
+        <h1 id="_top">{title}</h1>
+        <p>{entry.data.description}</p>
+      </div>
+      <Mark />
+    </div>
+  ) : (
+    <div class="heading">
+      {isOverview && <span class="tile"><Icon name={project.slug} size={28} /></span>}
+      <h1 id="_top" data-pagefind-meta={`title:${searchTitle}`}>{title}</h1>
+    </div>
+  )
+}
+
+<style>
+  .project {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .project a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .project a:hover {
+    color: var(--text);
+  }
+  .project .version {
+    margin-inline-start: auto;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    font: 0.76rem/1.6 var(--font-code);
+    color: var(--mocha);
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-top: 0.75rem;
+  }
+  .tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.9rem;
+    background: linear-gradient(#a9c870, #7d9f40);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0.5rem 1.2rem -0.4rem rgb(100 135 45 / 0.6);
+    color: #18200d;
+  }
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 2rem;
+    container-type: inline-size;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    border-radius: 1.25rem;
+    background:
+      radial-gradient(24rem 16rem at 88% 20%, rgb(131 163 71 / 0.5), transparent 75%),
+      radial-gradient(26rem 18rem at 20% 110%, rgb(150 98 62 / 0.6), transparent 75%),
+      #1d1511;
+  }
+  .banner :global(.mark) {
+    flex: none;
+    width: clamp(7rem, 34cqw, 15rem);
+    color: #b9d38c;
+  }
+  .banner div {
+    flex: 1 1 15rem;
+  }
+  .banner h1 {
+    font-size: min(var(--sl-text-h1), 12.5cqw);
+    color: #fbf5ec;
+  }
+  .banner p {
+    max-width: 22rem;
+    margin-top: 0.75rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: #d5c5b6;
+  }
+  h1 {
+    font-size: var(--sl-text-h1);
+    font-weight: 620;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+</style>

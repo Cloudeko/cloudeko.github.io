@@ -1,0 +1,141 @@
+---
+// The workloads of the weather example of the cloudeko repository. The times are illustrative.
+const workloads = [
+  { name: 'state', from: 0, ready: 9 },
+  { name: 'migrate-weather', from: 0, ready: 34, once: true },
+  { name: 'weather', from: 36, ready: 62, waits: 'waits for migrate-weather' },
+  { name: 'frontend', from: 0, ready: 20 },
+  { name: 'proxy', from: 0, ready: 13 },
+];
+---
+
+<start-up class="startup" aria-label="How the workloads of an application start" role="img">
+  <p class="command">cloudeko dev</p>
+  {
+    workloads.map(({ name, from, ready, once, waits }) => (
+      <div class="workload">
+        <b>{name}</b>
+        <div class="lane">
+          <i class:list={['bar', { once }]} style={`--from: ${from}; --ready: ${ready}`}>
+            <span>{once ? 'done' : 'ready'}</span>
+          </i>
+          {waits && <em style={`--from: ${from}`}>{waits}</em>}
+        </div>
+      </div>
+    ))
+  }
+</start-up>
+
+<script>
+  customElements.define(
+    'start-up',
+    class extends HTMLElement {
+      connectedCallback() {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          this.classList.add('running');
+          observer.disconnect();
+        }, { threshold: 0.35 });
+        observer.observe(this);
+      }
+    },
+  );
+</script>
+
+<style>
+  .startup {
+    --second: 0.045s;
+    display: block;
+    padding: clamp(1.1rem, 2.5vw, 2rem);
+    border-radius: 1.2rem;
+    background: linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.05), 0 2rem 4rem -1rem rgb(0 0 0 / 0.6);
+  }
+  .command {
+    margin: 0 0 1.2rem;
+    font: 0.95rem var(--font-code);
+    color: #c6dc9d;
+  }
+  .workload {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    align-items: center;
+    height: 3.4rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+  b {
+    font-size: 0.95rem;
+    font-weight: 560;
+    color: #f2eae1;
+  }
+  .lane {
+    position: relative;
+    height: 1.9rem;
+  }
+  .bar {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--from) * 1%);
+    right: 0;
+    display: flex;
+    align-items: center;
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, #a47350 0, #a47350 calc((var(--ready) - var(--from)) / (100 - var(--from)) * 100%), #7d9f40 calc((var(--ready) - var(--from)) / (100 - var(--from)) * 100%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    font-style: normal;
+    clip-path: inset(0 100% 0 0 round 0.5rem);
+  }
+  .bar.once {
+    right: calc((100 - var(--ready)) * 1%);
+    background: #a47350;
+  }
+  .bar span {
+    margin-inline-start: calc((var(--ready) - var(--from)) / (100 - var(--from)) * 100% + 0.7rem);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #17200c;
+  }
+  .bar.once span {
+    margin-inline: auto 0.7rem;
+    color: #fff;
+  }
+  em {
+    position: absolute;
+    inset-block: 0;
+    right: calc((100 - var(--from)) * 1% + 0.7rem);
+    display: flex;
+    align-items: center;
+    font-size: 0.84rem;
+    font-style: normal;
+    white-space: nowrap;
+    color: #ab9686;
+  }
+  .running .bar {
+    animation: run calc((100 - var(--from)) * var(--second)) calc(var(--from) * var(--second)) linear forwards;
+  }
+  .running .bar.once {
+    animation-duration: calc(var(--ready) * var(--second));
+  }
+  @keyframes run {
+    to {
+      clip-path: inset(0 0 0 0 round 0.5rem);
+    }
+  }
+  @media (max-width: 40rem) {
+    .workload {
+      grid-template-columns: 1fr;
+      height: auto;
+      gap: 0.4rem;
+      padding-block: 0.7rem;
+    }
+    em {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      clip-path: none;
+      animation: none !important;
+    }
+  }
+</style>
