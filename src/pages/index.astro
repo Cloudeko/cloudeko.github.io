@@ -11,9 +11,9 @@ import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import { groups } from '../projects.js';
 
-const title = 'Cloudeko: the building blocks of an application, on one machine';
+const title = 'Cloudeko: run your backend on one server';
 const description =
-  'Small services and Java libraries for applications that run on one machine. Each service is a native binary on a Unix domain socket.';
+  'A process supervisor, a pub/sub broker, a key-value store, a KMS, and a download cache, each a single binary on a Unix socket. Also Java libraries for sign-in, permissions, and SQL.';
 ---
 
 <!doctype html>
@@ -39,8 +39,8 @@ const description =
         <div class="wide">
           <CatCloud />
           <div class="words">
-            <h1>The building blocks of an application, on one machine</h1>
-            <p>Cloudeko is a family of small services and Java libraries. Take one, or run your whole application on them.</p>
+            <h1>Run your backend <span>on one server</span></h1>
+            <p>Cloudeko has a process supervisor, a pub/sub broker, a key-value store, a KMS, and a download cache. Each one is a single binary that your program calls over a Unix socket. There are also Java libraries for sign-in, permissions, and SQL.</p>
             <div class="actions">
               <a class="button" href="/docs/">Read the docs</a>
               <a class="button quiet" href="https://github.com/Cloudeko"><Icon name="github" size={18} />View on GitHub</a>
@@ -52,57 +52,61 @@ const description =
       <section class="wide services" id="services" aria-label="Services">
         <Stage />
         <ul class="facts" role="list">
-          <li><b>One native binary</b>No container, and no Java on the machine.</li>
-          <li><b>One Unix socket</b>No network port to open or protect.</li>
-          <li><b>gRPC for every call</b>State and Pub/Sub answer HTTP and JSON too.</li>
-          <li><b>Linux and Windows</b>Binaries for x64, and for arm64 on Linux.</li>
+          <li><b>Nothing else to install</b>The binaries are native, so the server needs no Java and no containers.</li>
+          <li><b>No open ports</b>Your programs reach each service through a Unix socket.</li>
+          <li><b>gRPC</b>State and Pub/Sub can also be called with HTTP and JSON.</li>
+          <li><b>Linux and Windows</b>There are x64 binaries for both, and arm64 for Linux.</li>
         </ul>
       </section>
 
       <section class="wide libraries" id="libraries">
         <div class="heading">
-          <h2>Libraries that know your database</h2>
-          <p>The same code runs on PostgreSQL, MariaDB, SQL Server, and SQLite. This is the SQL that each one gets.</p>
+          <h2>The same Java code <span>on four databases</span></h2>
+          <p>Pick a filter and a database to see the SQL that the Database library writes for it.</p>
         </div>
         <Dialects />
         <Libraries />
       </section>
 
-      <section class="night" id="command-line">
-        <div class="wide">
-          <div>
-            <h2>One command starts it all</h2>
-            <p>
-              The <code>cloudeko</code> command builds your application, starts every part in the right order, and packages
-              it with each binary and runtime that it needs. A server then runs it with no internet.
-            </p>
-            <p>It is in development, and has no release yet.</p>
-            <a class="button" href="https://github.com/Cloudeko/cloudeko"><Icon name="github" size={18} />Follow it on GitHub</a>
-          </div>
+      <section class="wide command" id="command-line">
+        <div class="panel">
+          <h2>Start everything with cloudeko dev</h2>
+          <p>This example has a database migration, a service, a frontend, and a proxy. The service waits until the migration is done.</p>
+          <a class="button light" href="https://github.com/Cloudeko/cloudeko"><Icon name="github" size={18} />Follow it on GitHub</a>
           <Startup />
         </div>
-        <footer>
-          <div class="wide">
-            <div>
-              <a class="brand" href="/" translate="no"><Mark />Cloudeko</a>
-              <p>Open source under the Apache License 2.0.</p>
-            </div>
-            {
-              groups.slice(0, 2).map(({ label, projects }) => (
-                <nav aria-label={label}>
-                  <b>{label}</b>
-                  {projects.map(({ slug, name }) => <a href={`/docs/${slug}/`}>{name}</a>)}
-                </nav>
-              ))
-            }
-            <nav aria-label="Cloudeko">
-              <b>Cloudeko</b>
-              <a href="/docs/">Docs</a>
-              <a href="https://github.com/Cloudeko">GitHub</a>
-            </nav>
-          </div>
-        </footer>
+        <ul role="list">
+          <li><Icon name="build" size={24} /><b>Build</b>While you develop, it rebuilds only what changed.</li>
+          <li><Icon name="order" size={24} /><b>Run</b>It starts every service, connects them, and shows their logs.</li>
+          <li><Icon name="artifacts" size={24} /><b>Package</b>The bundle has every binary and runtime in it, so the server can be offline.</li>
+        </ul>
+        <p class="status">We are still building this command, and there is no release yet.</p>
+      </section>
+
+      <section class="wide closing">
+        <h2>You can use any one of these without the rest.</h2>
+        <div class="actions">
+          <a class="button light" href="/docs/">Get started</a>
+          <a class="underlined" href="https://github.com/Cloudeko">View on GitHub</a>
+        </div>
       </section>
     </main>
+    <footer class="wide">
+      <a class="brand" href="/" translate="no" aria-label="Cloudeko"><Mark /></a>
+      {
+        groups.slice(0, 2).map(({ label, projects }) => (
+          <nav aria-label={label}>
+            <b>{label}</b>
+            {projects.map(({ slug, name }) => <a href={`/docs/${slug}/`}>{name}</a>)}
+          </nav>
+        ))
+      }
+      <nav aria-label="Cloudeko">
+        <b>Cloudeko</b>
+        <a href="/docs/">Docs</a>
+        <a href="https://github.com/Cloudeko">GitHub</a>
+      </nav>
+      <p>Open source under the Apache License 2.0.</p>
+    </footer>
   </body>
 </html>

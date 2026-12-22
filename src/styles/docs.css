@@ -79,7 +79,10 @@
 }
 
 .right-sidebar-panel h2 {
-  font-size: 0.85rem;
+  font: 500 0.75rem var(--font-code);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 /* The sidebar marks the current page with a tint, and every level has the same quiet size. */

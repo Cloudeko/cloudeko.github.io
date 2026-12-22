@@ -106,7 +106,7 @@ const pubsub: Scene = (root) => {
     dot.remove();
   };
   const flash = (target: HTMLElement) => {
-    if (!still) target.animate([{ boxShadow: '0 0 0 2px #8fae52' }, { boxShadow: '0 0 0 10px rgb(143 174 82 / 0)' }], 600);
+    if (!still) target.animate([{ boxShadow: '0 0 0 2px rgb(255 255 255 / 0.8)' }, { boxShadow: '0 0 0 12px rgb(255 255 255 / 0)' }], 600);
   };
   const toTopic = path(source, topic);
   const subscriptions = [...root.querySelectorAll<HTMLElement>('.subscription')].map((card) => {

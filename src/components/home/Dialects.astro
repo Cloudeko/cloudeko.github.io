@@ -35,14 +35,14 @@ const tokens = (line) =>
 
 <sql-dialects class="dialects">
   <div class="choices">
-    <h3>Write one filter</h3>
+    <h3>Pick a filter</h3>
     <fieldset class="filters">
       <legend class="sr-only">Filter</legend>
       {filters.map(({ text }, index) => <label><input type="radio" name="filter" value={index} checked={index === 0} /><code>{text}</code></label>)}
     </fieldset>
     <p>
-      The syntax is AIP-160, so you can accept it from the users of your API. Every value becomes a placeholder and never
-      part of the SQL.
+      Filters use the AIP-160 syntax, so you can take them straight from the users of your API. Their values are passed
+      as parameters and never end up in the SQL text.
     </p>
     <a href="/docs/database/">Database docs <Icon name="arrow" size={18} /></a>
   </div>
@@ -91,7 +91,7 @@ const tokens = (line) =>
     overflow: hidden;
     border-radius: 1.4rem;
     background: #fffefc;
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--outline);
   }
   .choices {
     padding: clamp(1.5rem, 3.5vw, 3rem);
@@ -145,15 +145,13 @@ const tokens = (line) =>
   }
   .filters label:has(:checked) {
     background: #fff;
-    box-shadow: 0 0 0 2px var(--matcha), 0 0.5rem 1.2rem -0.6rem rgb(80 110 40 / 0.5);
+    box-shadow: 0 0 0 2px var(--matcha);
   }
   .output {
     display: flex;
     flex-direction: column;
     padding: clamp(1rem, 2.5vw, 2rem);
-    background:
-      radial-gradient(70% 80% at 100% 0%, rgb(143 174 82 / 0.28), transparent),
-      linear-gradient(#2a1e18, #1a120e);
+    background: #231914;
     color: #efe6dc;
   }
   .databases {
@@ -164,8 +162,7 @@ const tokens = (line) =>
     max-width: 100%;
     padding: 0.3rem;
     border-radius: 0.8rem;
-    background: rgb(0 0 0 / 0.3);
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 0 rgb(255 255 255 / 0.07);
+    background: rgb(255 255 255 / 0.07);
   }
   .databases label {
     padding: 0.45rem 0.95rem;
@@ -178,8 +175,7 @@ const tokens = (line) =>
     color: #fff;
   }
   .databases label:has(:checked) {
-    background: linear-gradient(#a9c870, #86a748);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
+    background: #b4cf8a;
     color: #18200d;
   }
   .statement {

@@ -10,7 +10,7 @@ const workloads = [
 ---
 
 <start-up class="startup" aria-label="How the workloads of an application start" role="img">
-  <p class="command">cloudeko dev</p>
+  <p class="typed">cloudeko dev</p>
   {
     workloads.map(({ name, from, ready, once, waits }) => (
       <div class="workload">
@@ -48,10 +48,9 @@ const workloads = [
     display: block;
     padding: clamp(1.1rem, 2.5vw, 2rem);
     border-radius: 1.2rem;
-    background: linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.05), 0 2rem 4rem -1rem rgb(0 0 0 / 0.6);
+    background: #1f1712;
   }
-  .command {
+  .startup .typed {
     margin: 0 0 1.2rem;
     font: 0.95rem var(--font-code);
     color: #c6dc9d;
@@ -81,7 +80,6 @@ const workloads = [
     align-items: center;
     border-radius: 0.5rem;
     background: linear-gradient(90deg, #a47350 0, #a47350 calc((var(--ready) - var(--from)) / (100 - var(--from)) * 100%), #7d9f40 calc((var(--ready) - var(--from)) / (100 - var(--from)) * 100%));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
     font-style: normal;
     clip-path: inset(0 100% 0 0 round 0.5rem);
   }

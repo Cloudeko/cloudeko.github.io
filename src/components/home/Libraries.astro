@@ -14,7 +14,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
       <div class="pass session"><b>Session</b><span>Access token and refresh token</span></div>
     </div>
     <h3><a href="/docs/iam/">{iam.name}</a></h3>
-    <p>{iam.summary} Sign in with passwords, passkeys, one-time codes, and providers.</p>
+    <p>{iam.summary} People can sign in with a password, a passkey, or a provider such as Google.</p>
   </article>
 
   <article class="large">
@@ -28,7 +28,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
       <g class="allowed"><rect x="392" y="182" width="98" height="34" rx="17"></rect><text x="441" y="204">Allowed</text></g>
     </svg>
     <h3><a href="/docs/openfga/">{openfga.name}</a></h3>
-    <p>{openfga.summary} Move to a standalone OpenFGA server when you need one.</p>
+    <p>{openfga.summary} You can move to a standalone OpenFGA server later, because the API is the same.</p>
   </article>
 
   <article>
@@ -38,7 +38,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
       <div><b>V20261219161200.sql</b><i></i><i class="short"></i></div>
     </div>
     <h3><a href="/docs/schema/">{schema.name}</a></h3>
-    <p>{schema.summary} A change to a message makes the next one.</p>
+    <p>{schema.summary} Change a message and the next build writes the next migration.</p>
   </article>
 
   <article>
@@ -50,7 +50,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
       <div>Order</div>
     </div>
     <h3><a href="/docs/data/">{data.name}</a></h3>
-    <p>{data.summary} With pages, streams, and transactions.</p>
+    <p>{data.summary} It also handles paging and transactions.</p>
   </article>
 
   <article>
@@ -61,7 +61,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
       <div>WHERE, ORDER BY, LIMIT</div>
     </div>
     <h3><a href="/docs/aip/">{aip.name}</a></h3>
-    <p>{aip.summary} It checks each one against your schema first.</p>
+    <p>{aip.summary} It checks both against your schema first.</p>
   </article>
 </div>
 
@@ -78,12 +78,11 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     padding: 0.5rem 0.5rem 1.75rem;
     border-radius: 1.4rem;
     background: #fffefc;
-    box-shadow: var(--shadow-card);
-    transition: translate 0.25s, box-shadow 0.25s;
+    box-shadow: var(--outline);
+    transition: box-shadow 0.2s;
   }
   article:hover {
-    translate: 0 -3px;
-    box-shadow: var(--shadow-large);
+    box-shadow: 0 0 0 1px var(--matcha-deep);
   }
   .large {
     grid-column: span 3;
@@ -119,7 +118,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     height: 15rem;
     overflow: hidden;
     border-radius: 1rem;
-    background: linear-gradient(160deg, #f5eee4, #ece2d5);
+    background: #f1e9de;
     font-size: 0.88rem;
   }
   .large .art {
@@ -132,7 +131,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     justify-content: center;
     grid-template-columns: min(21rem, 86%);
     gap: 0.6rem;
-    background: radial-gradient(70% 90% at 80% 0%, #dbe7c2, transparent), linear-gradient(160deg, #f5eee4, #e9ddce);
+    background: #e4ecd2;
   }
   .pass {
     display: flex;
@@ -141,7 +140,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     padding: 0.75rem 0.9rem;
     border-radius: 0.7rem;
     background: #fff;
-    box-shadow: var(--shadow-small);
+    box-shadow: var(--outline);
   }
   .pass :global(svg) {
     color: #8a6a53;
@@ -159,14 +158,14 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     padding-block: 0.6rem;
     border-radius: 0.6rem;
     background: #fff;
-    box-shadow: var(--shadow-small);
+    box-shadow: var(--outline);
     font-size: 1.25rem;
     font-style: normal;
     font-weight: 620;
     text-align: center;
   }
   .session {
-    background: linear-gradient(#2f231c, #1d1410);
+    background: #231914;
     color: #fff;
   }
   .session span {
@@ -202,11 +201,9 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
   }
   .node rect {
     fill: #fff;
-    filter: drop-shadow(0 2px 5px rgb(60 35 15 / 0.16));
   }
   .hub circle {
     fill: #241a15;
-    filter: drop-shadow(0 6px 12px rgb(40 20 10 / 0.35));
   }
   .hub text {
     fill: #fff;
@@ -229,7 +226,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     padding: 1rem;
     border-radius: 0.8rem;
     background: #fff;
-    box-shadow: var(--shadow-small);
+    box-shadow: var(--outline);
     scale: 0.88;
     opacity: 0.55;
     transition: translate 0.35s;
@@ -243,7 +240,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     top: 5.6rem;
     scale: 1;
     opacity: 1;
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--outline);
   }
   article:hover .files div:nth-child(1) {
     translate: 0 -0.7rem;
@@ -292,8 +289,8 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     bottom: 1.4rem;
     padding: 0.65rem 1.3rem;
     border-radius: 0.7rem;
-    background: linear-gradient(#2f231c, #1d1410);
-    box-shadow: var(--shadow-card);
+    background: #231914;
+    box-shadow: var(--outline);
     color: #fff;
     font-weight: 600;
   }
@@ -310,7 +307,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
     padding: 0.65rem 0.9rem;
     border-radius: 0.6rem;
     background: #fff;
-    box-shadow: var(--shadow-small);
+    box-shadow: var(--outline);
     font: 0.8rem var(--font-code);
   }
   .request span {
@@ -321,7 +318,7 @@ const { iam, openfga, data, schema, aip } = Object.fromEntries(projects.map((pro
   .request div {
     margin-top: 0.2rem;
     text-align: center;
-    background: linear-gradient(#7a9c3c, #5b7a2c);
+    background: #5b7a2b;
     color: #fff;
   }
   @media (max-width: 62rem) {
