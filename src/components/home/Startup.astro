@@ -2,10 +2,11 @@
 // The workloads of the weather example of the cloudeko repository. The times are illustrative.
 const workloads = [
   { name: 'state', from: 0, ready: 9 },
-  { name: 'migrate-weather', from: 0, ready: 34, once: true },
-  { name: 'weather', from: 36, ready: 62, waits: 'waits for migrate-weather' },
-  { name: 'frontend', from: 0, ready: 20 },
-  { name: 'proxy', from: 0, ready: 13 },
+  { name: 'pubsub', from: 0, ready: 12 },
+  { name: 'migrate-weather', from: 0, ready: 26, once: true },
+  { name: 'weather', from: 28, ready: 50, waits: 'waits for migrate-weather' },
+  { name: 'frontend', from: 50, ready: 62, waits: 'waits for weather' },
+  { name: 'proxy', from: 62, ready: 72, waits: 'waits for frontend' },
 ];
 ---
 

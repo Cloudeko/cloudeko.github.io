@@ -71,16 +71,18 @@ const description =
       <section class="wide command" id="command-line">
         <div class="panel">
           <h2>Start everything with cloudeko dev</h2>
-          <p>This example has a database migration, a service, a frontend, and a proxy. The service waits until the migration is done.</p>
-          <a class="button light" href="https://github.com/Cloudeko/cloudeko"><Icon name="github" size={18} />Follow it on GitHub</a>
+          <p>This is the weather example from the repository. Each part starts when the one it waits for is ready.</p>
+          <div class="actions">
+            <a class="button light" href="/docs/cloudeko/how-to/install-cloudeko/">Install cloudeko</a>
+            <a class="underlined" href="/docs/cloudeko/how-to/run-a-project-with-cloudeko-dev/">Run the example</a>
+          </div>
           <Startup />
         </div>
         <ul role="list">
-          <li><Icon name="build" size={24} /><b>Build</b>While you develop, it rebuilds only what changed.</li>
-          <li><Icon name="order" size={24} /><b>Run</b>It starts every service, connects them, and shows their logs.</li>
-          <li><Icon name="artifacts" size={24} /><b>Package</b>The bundle has every binary and runtime in it, so the server can be offline.</li>
+          <li><Icon name="build" size={24} /><b>Build</b>When you change a file, only the builds that read it run again.</li>
+          <li><Icon name="order" size={24} /><b>Run</b>It starts every part in order, and prints their logs in one terminal.</li>
+          <li><Icon name="artifacts" size={24} /><b>Package</b><code>cloudeko build</code> makes a bundle that a server can run with no network.</li>
         </ul>
-        <p class="status">We are still building this command, and there is no release yet.</p>
       </section>
 
       <section class="wide closing">

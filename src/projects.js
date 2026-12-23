@@ -24,7 +24,7 @@ export const groups = [
   {
     label: 'Command line',
     projects: [
-      { slug: 'cloudeko', repo: 'cloudeko', name: 'Cloudeko', summary: 'Builds, packages, and runs an application made of services.' },
+      { slug: 'cloudeko', repo: 'cloudeko', name: 'Cloudeko', summary: 'Builds, runs, and ships an application that you declare in cloudeko.yaml.' },
     ],
   },
 ];
