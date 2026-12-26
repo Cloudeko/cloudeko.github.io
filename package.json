@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.4",
-    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/geist-mono": "6.0.0",
     "@fontsource-variable/mona-sans": "5.3.1",
     "@phosphor-icons/core": "2.1.1",
     "astro": "7.5.3",
