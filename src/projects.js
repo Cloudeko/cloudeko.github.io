@@ -3,6 +3,7 @@ export const groups = [
   {
     label: 'Services',
     projects: [
+      { slug: 'backend', repo: 'cloudeko-backend', name: 'Backend', summary: 'Stores the data and accounts of your app, and signs people in.' },
       { slug: 'supervisor', repo: 'cloudeko-supervisor', name: 'Supervisor', summary: 'Starts processes, restarts them, and keeps their output.' },
       { slug: 'artifacts', repo: 'cloudeko-artifacts', name: 'Artifacts', summary: 'Downloads files, checks them, and keeps one copy of each.' },
       { slug: 'kms', repo: 'cloudeko-kms', name: 'KMS', summary: 'Encrypts the keys that your programs encrypt data with.' },

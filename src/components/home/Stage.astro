@@ -1,12 +1,23 @@
 ---
+import { Code } from 'astro:components';
 import Icon from '../Icon.astro';
 
+const collections = `backend.collections().save(
+  new Collection("tasks")
+    .addField(new TextField("title"))
+    .addField(new BooleanField("done"))
+    .addField(new TextField("owner")),
+  new Collection("users")
+    .setType(ACCOUNT)
+    .addField(new TextField("phone")));`;
+
 const services = [
-  { slug: 'supervisor', name: 'Supervisor', brief: 'Starts and restarts processes.', title: 'Kill a process and it starts again', text: 'The supervisor waits one second before it starts the process again. If the process keeps exiting, the wait doubles each time, up to a minute. Everything it prints is kept in a journal.' },
+  { slug: 'backend', name: 'Backend', brief: 'The data and accounts of your app.', title: 'A single backend for your app', text: 'Most apps need a database, user accounts, and sign-in. Backend handles all three, so you do not have to build them. Describe your data in Java, and it creates the tables. Untick a field to try it.' },
   { slug: 'pubsub', name: 'Pub/Sub', brief: 'Topics and subscriptions.', title: 'Events wait for a subscription that is off', text: 'Switch one off and its events queue up. When you switch it back on, it gets all of them. An event that your program does not acknowledge is sent again.' },
   { slug: 'state', name: 'State', brief: 'A key-value store for JSON.', title: 'A key-value store for JSON', text: 'Values are kept in memory, in Redis, or in your SQL database, and the calls are the same for each. Tick the box to write only when the key is new. If somebody else got there first, your write is rejected.' },
   { slug: 'kms', name: 'KMS', brief: 'Encrypts your data keys.', title: 'Your data is never sent to the KMS', text: 'Your program encrypts the data itself, then asks the KMS to encrypt the key it used. Type something below to try it. The encryption is real AES-256-GCM, and it happens in your browser.' },
   { slug: 'artifacts', name: 'Artifacts', brief: 'Downloads, checks, and unpacks files.', title: 'A download survives a dead mirror', text: 'The first mirror fails partway, and the second one continues from the same byte. The file is then checked and unpacked. Programs that need the same file share one copy.' },
+  { slug: 'supervisor', name: 'Supervisor', brief: 'Starts and restarts processes.', title: 'Kill a process and it starts again', text: 'The supervisor waits one second before it starts the process again. If the process keeps exiting, the wait doubles each time, up to a minute. Everything it prints is kept in a journal.' },
 ];
 ---
 
@@ -26,6 +37,22 @@ const services = [
             <a href={`/docs/${slug}/`}>{name} docs <Icon name="arrow" size={18} /></a>
           </div>
           <div class="floor">
+            {slug === 'backend' && (
+              <div class="desk">
+                <div class="sheet dark definition">
+                  <Code code={collections} lang="java" theme="vitesse-dark" />
+                  <p class="answer" role="status">Backend created both tables.</p>
+                </div>
+                <div class="sheet" data-table="tasks">
+                  <header><h4>tasks</h4><button class="press primary">Add a task</button></header>
+                  <table><thead /><tbody /></table>
+                </div>
+                <div class="sheet" data-table="users">
+                  <header><h4>users</h4></header>
+                  <table><thead /><tbody /></table>
+                </div>
+              </div>
+            )}
             {slug === 'supervisor' && (
               <div class="stack">
                 <div class="sheet">
@@ -127,7 +154,7 @@ const services = [
 <script>
   import { scenes } from '../../scripts/scenes';
 
-  const stacked = matchMedia('(max-width: 66rem)');
+  const stacked = matchMedia('(max-width: 72rem)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // Where the top of an opened slat comes to rest on a narrow screen: just below the navigation.
   const restingTop = 80;
@@ -227,11 +254,11 @@ const services = [
 <style is:global>
   /* The services stand side by side as slats. The open one takes the room that is left. */
   .stage {
-    --spine: 4.75rem;
+    --spine: 4.5rem;
     --gap: 0.5rem;
     display: flex;
     gap: var(--gap);
-    min-height: 43rem;
+    min-height: 45.5rem;
     container-type: inline-size;
   }
   .stage .slat {
@@ -245,7 +272,7 @@ const services = [
   }
   /* Only the open slat flexes. It takes exactly the room that the closing one gives up, so the others stay still. */
   .stage .slat.open {
-    flex: 1 1 calc(100cqw - 4 * var(--spine) - 4 * var(--gap));
+    flex: 1 1 calc(100cqw - 5 * var(--spine) - 5 * var(--gap));
   }
   @media (hover: hover) {
     .stage .slat:not(.open):hover {
@@ -282,6 +309,10 @@ const services = [
   .stage .spine small {
     display: none;
   }
+  [data-accent='backend'] {
+    --accent: #2f5648;
+    --accent-light: #7fae98;
+  }
   [data-accent='supervisor'] {
     --accent: #527027;
     --accent-light: #93b354;
@@ -308,7 +339,7 @@ const services = [
     flex: none;
     grid-template-rows: auto 1fr;
     gap: 2rem;
-    width: calc(100cqw - 5 * var(--spine) - 4 * var(--gap));
+    width: calc(100cqw - 6 * var(--spine) - 5 * var(--gap));
     padding: 2.25rem 2.25rem 2.25rem 0.75rem;
     animation: reveal 0.5s 0.1s ease-out backwards;
   }
@@ -438,6 +469,121 @@ const services = [
   }
   .stage label > input:not([type]) {
     margin-top: 0.35rem;
+  }
+
+  /* Backend */
+  .stage .desk {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .stage .definition {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.9rem 1.25rem 0.9rem 0.9rem;
+  }
+  .stage .definition pre {
+    margin: 0;
+    background: none !important;
+    font: 0.8rem/1.6 var(--font-code);
+  }
+  /* In a grid, the line breaks between the lines take no room. */
+  .stage .definition code {
+    display: grid;
+    min-width: max-content;
+    font: inherit;
+  }
+  .stage .definition .line {
+    padding-inline: 1.9rem 0.5rem;
+  }
+  .stage .definition label {
+    position: relative;
+    display: block;
+    margin-inline: -1.9rem -0.5rem;
+    padding-inline: 1.9rem 0.5rem;
+    border-radius: 0.35rem;
+    font: inherit;
+    cursor: pointer;
+  }
+  .stage .definition label:hover {
+    background: rgb(255 255 255 / 0.07);
+  }
+  .stage .definition label span {
+    transition: opacity 0.2s;
+  }
+  .stage .definition input:not(:checked) ~ span {
+    opacity: 0.38;
+    text-decoration: line-through;
+  }
+  .stage .desk input {
+    width: 0.95rem;
+    height: 0.95rem;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--matcha);
+    cursor: pointer;
+  }
+  .stage .desk input:disabled {
+    cursor: default;
+  }
+  .stage .definition input {
+    position: absolute;
+    inset: 0 auto 0 0.4rem;
+    margin-block: auto;
+  }
+  .stage .definition .answer {
+    grid-column: auto;
+    padding: 0.5rem 0 0.5rem 1.5rem;
+    border-inline-start: 1px solid rgb(255 255 255 / 0.14);
+    color: #b9d38c;
+  }
+  .stage .desk header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  .stage .desk h4 {
+    margin: 0;
+    font-family: var(--font-code);
+  }
+  .stage .desk table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: start;
+  }
+  .stage .desk th {
+    padding: 0.2rem 0.75rem 0.4rem 0;
+    font: 500 0.76rem var(--font-code);
+    text-align: start;
+    color: var(--brown-muted);
+  }
+  .stage .desk td {
+    height: 2.4rem;
+    padding: 0 0.75rem 0 0;
+    border-top: 1px solid #efe8df;
+    white-space: nowrap;
+  }
+  .stage .desk tr > :last-child {
+    padding-inline-end: 0;
+  }
+  .stage .desk [data-field='title'] {
+    width: 60%;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 520;
+  }
+  .stage .desk td .press {
+    display: block;
+    margin-inline-start: auto;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.82rem;
   }
 
   /* Supervisor */
@@ -917,7 +1063,7 @@ const services = [
     color: #c3b0a1;
   }
 
-  @media (max-width: 66rem) {
+  @media (max-width: 72rem) {
     .stage {
       flex-direction: column;
       min-height: 0;
@@ -979,6 +1125,25 @@ const services = [
     }
     .stage .extra {
       display: none;
+    }
+    .stage .desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stage .definition {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.8rem;
+    }
+    .stage .definition pre {
+      font-size: clamp(0.56rem, 2.65vw, 0.8rem);
+    }
+    .stage .definition label {
+      padding-block: 0.3rem;
+    }
+    .stage .definition .answer {
+      min-height: 4rem;
+      padding: 0.8rem 0.35rem 0;
+      border: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.14);
     }
     .stage .flow {
       grid-template-columns: minmax(0, 1fr);

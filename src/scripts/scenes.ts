@@ -15,6 +15,145 @@ function element(tag: string, className: string, ...children: (Node | string)[])
 
 const isVisible = (root: HTMLElement) => root.offsetParent !== null && !document.hidden;
 
+const backend: Scene = (root) => {
+  type Row = Record<string, string | boolean>;
+  const answer = root.querySelector<HTMLElement>('.answer')!;
+  const add = root.querySelector<HTMLButtonElement>('header .press')!;
+  const titles = ['Update the prices', 'Order new chairs', 'Call the printer', 'Fix the login page', 'Refund order 1042', 'Write release notes'];
+  const people: Record<string, { name: string; signIn: string }> = {
+    anne: { name: 'Anne', signIn: 'with a password' },
+    ben: { name: 'Ben', signIn: 'with a passkey' },
+    eva: { name: 'Eva', signIn: 'at an identity provider' },
+  };
+  const sessions = new Set(['anne']);
+  const tables: Record<string, { columns: string[]; rows: Row[] }> = {
+    tasks: {
+      columns: ['title', 'done', 'owner'],
+      rows: [
+        { title: 'Fix the login page', done: true, owner: 'anne' },
+        { title: 'Refund order 1042', done: false, owner: 'ben' },
+        { title: 'Write release notes', done: false, owner: 'anne' },
+      ],
+    },
+    users: {
+      columns: ['username', 'phone'],
+      rows: [
+        { username: 'anne', phone: '601 118 204' },
+        { username: 'ben', phone: '733 540 917' },
+        { username: 'eva', phone: '608 265 330' },
+      ],
+    },
+  };
+  let nextTitle = 0;
+  let nextOwner = 0;
+
+  const sessionButton = (username: string) => {
+    const button = element('button', 'press', sessions.has(username) ? 'Sign out' : 'Sign in');
+    button.addEventListener('click', () => {
+      const { name, signIn } = people[username];
+      if (sessions.delete(username)) {
+        button.textContent = 'Sign in';
+        answer.textContent = `${name} signed out, and the session ended.`;
+      } else {
+        sessions.add(username);
+        button.textContent = 'Sign out';
+        answer.textContent = `${name} signed in ${signIn}.`;
+      }
+    });
+    return button;
+  };
+  const cell = (row: Row, column: string) => {
+    const value = row[column];
+    const created = element('td', '', typeof value === 'string' ? value : '–');
+    created.dataset.field = column;
+    if (typeof value === 'boolean') {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = value;
+      box.ariaLabel = `${row.title ?? 'Task'}: ${column}`;
+      box.addEventListener('change', () => {
+        row[column] = box.checked;
+        answer.textContent = 'Your app changed the task.';
+      });
+      created.replaceChildren(box);
+    }
+    return created;
+  };
+  const show = (name: string, changed = '') => {
+    const { columns, rows } = tables[name];
+    const sheet = root.querySelector(`[data-table=${name}]`)!;
+    const body = rows.slice(0, 3).map((row) => element('tr', '', ...columns.map((column) => cell(row, column))));
+    const head = element('tr', '', ...columns.map((column) => element('th', '', column)));
+    if (name === 'users') {
+      head.append(element('th', ''));
+      body.forEach((line, index) => line.append(element('td', '', sessionButton(String(rows[index].username)))));
+    }
+    sheet.querySelector('thead')!.replaceChildren(head);
+    sheet.querySelector('tbody')!.replaceChildren(...body);
+    if (still || !changed) return;
+    const fresh = changed === 'row' ? [body[0]] : sheet.querySelectorAll(`[data-field=${changed}]`);
+    fresh.forEach((part) => part.animate([{ background: '#dcebc0' }, { background: 'transparent' }], 1400));
+  };
+
+  add.addEventListener('click', () => {
+    const { columns, rows } = tables.tasks;
+    const owner = [...sessions][nextOwner++ % sessions.size];
+    const task: Row = { title: titles[nextTitle++ % titles.length], done: false, ...(owner && { owner }) };
+    rows.unshift(Object.fromEntries(Object.entries(task).filter(([column]) => columns.includes(column))));
+    show('tasks', 'row');
+    answer.textContent = owner ? `Your app saved a task for ${people[owner].name}.` : 'Your app saved a task.';
+  });
+
+  // Each line of the code that adds a field gets a checkbox, which takes the field out of the collection.
+  let name = '';
+  const fields = new Map<string, HTMLInputElement>();
+  root.querySelectorAll<HTMLElement>('.definition .line').forEach((line) => {
+    name = line.textContent!.match(/Collection\("(\w+)"/)?.[1] ?? name;
+    const field = line.textContent!.match(/Field\("(\w+)"/)?.[1];
+    if (!field) return;
+    const table = name;
+    const order = [...tables[table].columns];
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = true;
+    box.addEventListener('change', () => {
+      const { columns, rows } = tables[table];
+      tables[table].columns = order.filter((column) => (column === field ? box.checked : columns.includes(column)));
+      if (!box.checked) rows.forEach((row) => delete row[field]);
+      // One field always stays, so that there is a table to look at.
+      const [first, ...others] = tables.tasks.columns;
+      fields.forEach((other, column) => { other.disabled = !others.length && column === first; });
+      show(table, box.checked ? field : '');
+      answer.textContent = box.checked
+        ? `Backend added the column '${field}'. The existing records have no value in it.`
+        : `Backend deleted the column '${field}' and its values.`;
+    });
+    fields.set(field, box);
+    line.append(element('label', '', box, ...line.childNodes));
+  });
+
+  show('tasks');
+  show('users');
+  if (still) return;
+  // The app is in use until the visitor does something.
+  const signIn = (index: number) => root.querySelectorAll<HTMLElement>('[data-table=users] .press')[index].click();
+  const steps = [
+    () => add.click(),
+    () => signIn(1),
+    () => add.click(),
+    () => fields.get('owner')!.click(),
+    () => add.click(),
+    () => fields.get('owner')!.click(),
+    () => signIn(2),
+    () => add.click(),
+    () => add.click(),
+  ];
+  let step = 0;
+  const use = setInterval(() => isVisible(root) && steps[step++ % steps.length](), 2800);
+  root.addEventListener('pointerdown', () => clearInterval(use), { once: true });
+  root.addEventListener('keydown', () => clearInterval(use), { once: true });
+};
+
 const supervisor: Scene = (root) => {
   const journal = root.querySelector<HTMLElement>('.journal')!;
   let nextPid = 4127;
@@ -300,4 +439,4 @@ const artifacts: Scene = (root) => {
   button.addEventListener('click', start);
 };
 
-export const scenes: Record<string, Scene> = { supervisor, pubsub, state, kms, artifacts };
+export const scenes: Record<string, Scene> = { backend, supervisor, pubsub, state, kms, artifacts };
