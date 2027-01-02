@@ -20,7 +20,7 @@ const local = localFlag > 0 ? path.resolve(process.argv[localFlag + 1] ?? '..') 
 /** Sections of a README for people who work on the project, or that the sidebar replaces. */
 const skippedSections = ['Documentation', 'Run the tests', 'License'];
 const asides = { NOTE: 'note', TIP: 'tip', IMPORTANT: 'note', WARNING: 'caution', CAUTION: 'danger' };
-const commonFolders = ['concepts', 'how-to', 'reference'];
+const commonFolders = ['concepts', 'how-to', 'examples', 'reference'];
 const folderLabels = { 'how-to': 'How-to guides' };
 const warnings = [];
 

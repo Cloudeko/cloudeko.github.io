@@ -69,6 +69,11 @@
   font-size: 0.9rem;
 }
 
+/* A narrow table scrolls sideways and does not break its words. */
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  overflow-wrap: normal;
+}
+
 .content-panel + .content-panel {
   border-top: 0;
   padding-top: 0.5rem;
